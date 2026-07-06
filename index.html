@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>평택버스터미널 시간표</title>
+<style>
+  :root{
+    --bg:#f5f6f8;
+    --card:#ffffff;
+    --ink:#1b1f24;
+    --ink-soft:#5b6472;
+    --line:#e6e8ec;
+    --brand:#2f6feb;
+    --brand-soft:#eaf1ff;
+    --accent:#0f8a5f;
+    --accent-soft:#e7f7ef;
+    --warn:#b5490d;
+    --warn-soft:#fdf1e8;
+    --radius:14px;
+    --shadow:0 1px 2px rgba(20,24,30,.04), 0 8px 24px rgba(20,24,30,.06);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",-apple-system,BlinkMacSystemFont,sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    line-height:1.5;
+    padding-bottom:60px;
+  }
+  header.hero{
+    background:linear-gradient(135deg,#1d4ed8 0%,#2f6feb 55%,#4f8bf7 100%);
+    color:#fff;
+    padding:36px 20px 28px;
+  }
+  .hero-inner{max-width:960px;margin:0 auto;}
+  .hero-inner h1{margin:0 0 6px;font-size:1.7rem;font-weight:800;letter-spacing:-.02em;}
+  .hero-inner p{margin:0;color:rgba(255,255,255,.88);font-size:.95rem;}
+  .hero-meta{
+    display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;
+  }
+  .chip{
+    background:rgba(255,255,255,.16);
+    border:1px solid rgba(255,255,255,.28);
+    color:#fff;
+    padding:6px 12px;
+    border-radius:999px;
+    font-size:.8rem;
+    font-weight:600;
+  }
+  main{max-width:960px;margin:0 auto;padding:0 20px;}
+
+  .notice{
+    margin-top:-16px;
+    background:var(--warn-soft);
+    border:1px solid #f2d5b8;
+    color:var(--warn);
+    border-radius:var(--radius);
+    padding:14px 18px;
+    font-size:.86rem;
+    box-shadow:var(--shadow);
+  }
+  .notice b{color:#8a3a08;}
+
+  .panel{
+    background:var(--card);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:20px;
+    margin-top:20px;
+    border:1px solid var(--line);
+  }
+  .panel h2{
+    margin:0 0 4px;
+    font-size:1.15rem;
+    display:flex;align-items:center;gap:8px;
+  }
+  .panel .sub{color:var(--ink-soft);font-size:.85rem;margin-bottom:16px;}
+
+  .tabs{display:flex;gap:8px;margin-top:22px;flex-wrap:wrap;}
+  .tab-btn{
+    border:1px solid var(--line);
+    background:#fff;
+    color:var(--ink-soft);
+    padding:9px 16px;
+    border-radius:999px;
+    font-weight:700;
+    font-size:.88rem;
+    cursor:pointer;
+    transition:.15s;
+  }
+  .tab-btn.active{
+    background:var(--brand);
+    border-color:var(--brand);
+    color:#fff;
+    box-shadow:0 4px 12px rgba(47,111,235,.3);
+  }
+
+  .toolbar{
+    display:flex;gap:10px;flex-wrap:wrap;align-items:center;
+    margin-bottom:14px;
+  }
+  .search-box{
+    flex:1;min-width:200px;
+    position:relative;
+  }
+  .search-box input{
+    width:100%;
+    padding:10px 14px 10px 36px;
+    border-radius:10px;
+    border:1px solid var(--line);
+    font-size:.92rem;
+    background:#fbfbfc;
+  }
+  .search-box input:focus{outline:2px solid var(--brand-soft);border-color:var(--brand);}
+  .search-box::before{
+    content:"🔍";
+    position:absolute;left:12px;top:50%;transform:translateY(-50%);
+    font-size:.85rem;opacity:.6;
+  }
+  select#sortSel{
+    padding:10px 12px;border-radius:10px;border:1px solid var(--line);
+    background:#fbfbfc;font-size:.88rem;color:var(--ink);
+  }
+  .count-badge{
+    font-size:.8rem;color:var(--ink-soft);white-space:nowrap;
+  }
+
+  table{width:100%;border-collapse:collapse;font-size:.88rem;}
+  thead th{
+    text-align:left;
+    padding:10px 10px;
+    color:var(--ink-soft);
+    font-weight:700;
+    border-bottom:2px solid var(--line);
+    white-space:nowrap;
+  }
+  tbody td{
+    padding:12px 10px;
+    border-bottom:1px solid var(--line);
+    vertical-align:middle;
+  }
+  tbody tr:hover{background:#f8fafc;}
+  .dest{font-weight:700;}
+  .time{
+    font-variant-numeric:tabular-nums;
+    font-weight:600;
+  }
+  .fare{color:var(--ink-soft);}
+  .badge-freq{
+    display:inline-block;
+    background:var(--accent-soft);
+    color:var(--accent);
+    font-size:.72rem;
+    font-weight:700;
+    padding:2px 8px;
+    border-radius:999px;
+    margin-left:6px;
+    white-space:nowrap;
+  }
+  .empty-row td{
+    text-align:center;color:var(--ink-soft);padding:30px 0;
+  }
+
+  .info-grid{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:14px;margin-top:14px;
+  }
+  .info-card{
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:14px 16px;
+    background:#fbfbfc;
+  }
+  .info-card h3{margin:0 0 6px;font-size:.92rem;}
+  .info-card p{margin:0;color:var(--ink-soft);font-size:.84rem;}
+
+  footer{
+    max-width:960px;margin:30px auto 0;padding:0 20px;
+    color:var(--ink-soft);font-size:.8rem;text-align:center;
+  }
+  footer a{color:var(--brand);text-decoration:none;}
+
+  @media (max-width:640px){
+    thead th:nth-child(4), tbody td:nth-child(4){display:none;} /* 소요시간 숨김 (모바일) */
+    .hero-inner h1{font-size:1.4rem;}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <h1>🚌 평택버스터미널 시간표</h1>
+    <p>평택시외버스터미널 · 평택고속버스터미널 노선 안내 (참고용)</p>
+    <div class="hero-meta">
+      <span class="chip">시외버스 45개 노선</span>
+      <span class="chip">고속버스 1개 노선</span>
+      <span class="chip">문의 1688-0538</span>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="notice">
+    <b>⚠️ 안내:</b> 이 페이지의 시간표는 공개된 노선 정보를 바탕으로 정리한 <b>참고용 자료</b>이며, 실제 배차는 요일·공휴일·계절 및 회차별 사정에 따라 수시로 변경될 수 있습니다.
+    실시간 정확한 시간과 좌석 예매는 <a href="https://www.kobus.co.kr" target="_blank" rel="noopener">코버스(고속버스)</a>,
+    <a href="https://www.bustago.or.kr" target="_blank" rel="noopener">버스타고(시외버스)</a> 또는 평택시외버스터미널(☎ 1688-0538)로 반드시 확인하시기 바랍니다.
+  </div>
+
+  <div class="tabs" id="tabs">
+    <button class="tab-btn active" data-tab="intercity">🚏 시외버스 (평택시외버스터미널)</button>
+    <button class="tab-btn" data-tab="express">🚄 고속버스 (평택고속버스터미널)</button>
+  </div>
+
+  <section class="panel" id="panel-intercity">
+    <h2>시외버스 시간표</h2>
+    <div class="sub">평택시외버스터미널 출발 · 목적지 45곳</div>
+
+    <div class="toolbar">
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="목적지 검색 (예: 동서울, 인천공항, 천안...)">
+      </div>
+      <select id="sortSel">
+        <option value="name">가나다순</option>
+        <option value="first">첫차 빠른순</option>
+        <option value="last">막차 늦은순</option>
+        <option value="duration">소요시간 짧은순</option>
+      </select>
+      <span class="count-badge" id="countBadge"></span>
+    </div>
+
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>목적지</th>
+            <th>첫차</th>
+            <th>막차</th>
+            <th>소요시간</th>
+            <th>편도요금</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel" id="panel-express" style="display:none;">
+    <h2>고속버스 시간표</h2>
+    <div class="sub">평택고속버스터미널 출발</div>
+
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>목적지</th>
+            <th>노선</th>
+            <th>운행 형태</th>
+            <th>비고</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="dest">서울고속버스터미널</td>
+            <td>경부·영동선</td>
+            <td>1일 다수 회 운행 (수시 배차)</td>
+            <td class="fare">정확한 시각·요금은 코버스 앱/사이트에서 실시간 확인 필요</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="info-grid">
+      <div class="info-card">
+        <h3>운행 노선 안내</h3>
+        <p>평택고속버스터미널은 현재 서울고속버스터미널(경부·영동선) 노선 위주로 운행되며, 그 외 지역은 인근 평택시외버스터미널의 시외버스를 이용하시는 것이 일반적입니다.</p>
+      </div>
+      <div class="info-card">
+        <h3>예매 및 실시간 조회</h3>
+        <p>코버스(kobus.co.kr) 또는 고속버스 통합예매 앱에서 실시간 시간표와 좌석 예매가 가능합니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>ℹ️ 터미널 이용 안내</h2>
+    <div class="info-grid">
+      <div class="info-card">
+        <h3>위치</h3>
+        <p>경기도 평택시, 평택역 인근. 평택시외버스터미널과 평택고속버스터미널은 서로 인접해 있어 도보 이동이 가능합니다.</p>
+      </div>
+      <div class="info-card">
+        <h3>문의 전화</h3>
+        <p>평택시외버스터미널 대표번호 ☎ 1688-0538</p>
+      </div>
+      <div class="info-card">
+        <h3>단거리 노선 참고</h3>
+        <p>아산둔포·영인·이지더원 등 근거리 구간은 10~40분 간격의 짧은 배차로 운행됩니다.</p>
+      </div>
+      <div class="info-card">
+        <h3>장거리 노선 참고</h3>
+        <p>강릉·통영·거제(고현) 등 장거리 노선은 1일 2~3회로 운행 횟수가 적으니 출발 전 반드시 확인하세요.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>본 페이지는 공개된 노선 정보를 정리한 비공식 참고 자료입니다. 최종 업데이트 기준일: 2026년 7월. 실시간 정보는 각 운수업체 및 예매 사이트를 확인하세요.</p>
+</footer>
+
+<script>
+  const routes = [
+    {dest:"가락시장정류장", first:"06:20", last:"21:10", duration:"02:02", fare:"5,900원"},
+    {dest:"가천대학교", first:"06:20", last:"21:10", duration:"01:24", fare:"5,300원"},
+    {dest:"감곡공용정류장", first:"15:00", last:"15:00", duration:"01:16", fare:"7,200원"},
+    {dest:"강릉시외버스터미널", first:"09:00", last:"18:00", duration:"03:09", fare:"26,600원"},
+    {dest:"고현버스터미널", first:"11:35", last:"17:30", duration:"04:30", fare:"40,900원"},
+    {dest:"광주종합버스터미널", first:"13:00", last:"17:50", duration:"02:55", fare:"24,700원"},
+    {dest:"군산시외버스터미널", first:"12:10", last:"19:00", duration:"01:53", fare:"16,200원"},
+    {dest:"기지시버스정류장", first:"07:00", last:"17:00", duration:"01:23", fare:"8,100원"},
+    {dest:"당진버스터미널", first:"07:00", last:"17:00", duration:"01:33", fare:"8,800원"},
+    {dest:"동서울종합터미널", first:"06:20", last:"21:10", duration:"02:24", fare:"6,800원"},
+    {dest:"목계정류소", first:"15:00", last:"15:00", duration:"01:45", fare:"10,800원"},
+    {dest:"밀두리", first:"07:00", last:"17:00", duration:"00:57", fare:"5,000원"},
+    {dest:"백남청솔APT", first:"10:10", last:"18:50", duration:"00:43", fare:"1,600원"},
+    {dest:"백운(제천시)", first:"15:00", last:"15:00", duration:"02:06", fare:"12,700원"},
+    {dest:"산척정류소", first:"15:00", last:"15:00", duration:"01:57", fare:"12,000원"},
+    {dest:"삽교천시외버스터미널", first:"07:00", last:"17:00", duration:"01:04", fare:"6,000원"},
+    {dest:"서울남부터미널", first:"06:40", last:"20:00", duration:"01:29", fare:"5,800원"},
+    {dest:"성환버스터미널", first:"07:50", last:"19:30", duration:"00:17", fare:"1,700~1,900원"},
+    {dest:"송탄시외버스터미널", first:"04:20", last:"20:00", duration:"00:20~00:35", fare:"미표시"},
+    {dest:"신평고속버스정류장", first:"07:00", last:"17:00", duration:"01:14", fare:"7,100원"},
+    {dest:"아산둔포정류소", first:"07:10", last:"22:00", duration:"00:17", fare:"1,600원"},
+    {dest:"아산시외버스터미널", first:"07:10", last:"22:00", duration:"00:44~01:07", fare:"1,600원"},
+    {dest:"안중버스터미널", first:"07:00", last:"17:00", duration:"00:34", fare:"2,600원"},
+    {dest:"앙성용포시외버스정류장", first:"15:00", last:"15:00", duration:"01:29", fare:"8,600원"},
+    {dest:"엄정정류소", first:"15:00", last:"15:00", duration:"01:50", fare:"11,100원"},
+    {dest:"영인", first:"07:10", last:"22:00", duration:"00:33", fare:"1,600원"},
+    {dest:"오산역환승센터", first:"12:10", last:"12:10", duration:"00:30", fare:"미표시"},
+    {dest:"용이동안성정류소", first:"06:20", last:"21:10", duration:"00:16", fare:"1,700원"},
+    {dest:"음봉", first:"07:30", last:"21:30", duration:"00:29", fare:"1,600원"},
+    {dest:"이지더원1A", first:"07:20", last:"21:20", duration:"00:24", fare:"1,600원"},
+    {dest:"인천공항T2정류장", first:"04:20", last:"19:50", duration:"02:25", fare:"16,300원"},
+    {dest:"인천종합터미널", first:"11:50", last:"18:30", duration:"02:15", fare:"7,300원"},
+    {dest:"잠실역정류소", first:"06:20", last:"21:10", duration:"02:14", fare:"6,300원"},
+    {dest:"잠실역중앙정류소", first:"06:20", last:"21:10", duration:"01:22", fare:"6,300원"},
+    {dest:"장지역시외버스정류소", first:"06:20", last:"21:10", duration:"01:49", fare:"5,600원"},
+    {dest:"장호원정류소", first:"15:00", last:"15:00", duration:"01:12", fare:"7,100원"},
+    {dest:"전주시외버스공용터미널", first:"07:50", last:"19:30", duration:"02:22~02:25", fare:"14,100~18,300원"},
+    {dest:"제천버스터미널", first:"15:00", last:"15:00", duration:"02:28", fare:"16,400원"},
+    {dest:"천안시외버스터미널", first:"07:50", last:"19:30", duration:"00:34", fare:"3,200~4,100원"},
+    {dest:"청주공항정류소", first:"13:00", last:"15:00", duration:"01:25", fare:"11,900원"},
+    {dest:"청주시외버스터미널", first:"07:37", last:"19:50", duration:"01:02", fare:"6,100~7,900원"},
+    {dest:"통영종합버스터미널", first:"11:35", last:"17:30", duration:"03:55", fare:"36,400원"},
+    {dest:"평택대정류소", first:"06:40", last:"20:00", duration:"00:07", fare:"1,700원"},
+    {dest:"평택호", first:"07:00", last:"17:00", duration:"00:47", fare:"3,700원"},
+    {dest:"향남환승터미널", first:"11:50", last:"18:30", duration:"01:03", fare:"5,800원"}
+  ];
+
+  function toMinutes(t){
+    const m = t.match(/^(\d{2}):(\d{2})/);
+    if(!m) return 0;
+    return parseInt(m[1],10)*60 + parseInt(m[2],10);
+  }
+  function durationToMinutes(d){
+    const m = d.match(/^(\d{2}):(\d{2})/);
+    if(!m) return 9999;
+    return parseInt(m[1],10)*60 + parseInt(m[2],10);
+  }
+
+  const tbody = document.getElementById("tbody");
+  const searchInput = document.getElementById("searchInput");
+  const sortSel = document.getElementById("sortSel");
+  const countBadge = document.getElementById("countBadge");
+
+  function render(){
+    const q = searchInput.value.trim().toLowerCase();
+    let list = routes.filter(r => r.dest.toLowerCase().includes(q));
+
+    const sortMode = sortSel.value;
+    if(sortMode === "name"){
+      list.sort((a,b)=>a.dest.localeCompare(b.dest,'ko'));
+    } else if(sortMode === "first"){
+      list.sort((a,b)=>toMinutes(a.first)-toMinutes(b.first));
+    } else if(sortMode === "last"){
+      list.sort((a,b)=>toMinutes(b.last)-toMinutes(a.last));
+    } else if(sortMode === "duration"){
+      list.sort((a,b)=>durationToMinutes(a.duration)-durationToMinutes(b.duration));
+    }
+
+    tbody.innerHTML = "";
+    if(list.length === 0){
+      tbody.innerHTML = '<tr class="empty-row"><td colspan="5">검색 결과가 없습니다.</td></tr>';
+    } else {
+      for(const r of list){
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td class="dest">${r.dest}</td>
+          <td class="time">${r.first}</td>
+          <td class="time">${r.last}</td>
+          <td>${r.duration}</td>
+          <td class="fare">${r.fare}</td>
+        `;
+        tbody.appendChild(tr);
+      }
+    }
+    countBadge.textContent = `총 ${list.length}개 노선`;
+  }
+
+  searchInput.addEventListener("input", render);
+  sortSel.addEventListener("change", render);
+  render();
+
+  // Tabs
+  const tabBtns = document.querySelectorAll(".tab-btn");
+  const panelIntercity = document.getElementById("panel-intercity");
+  const panelExpress = document.getElementById("panel-express");
+  tabBtns.forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      tabBtns.forEach(b=>b.classList.remove("active"));
+      btn.classList.add("active");
+      if(btn.dataset.tab === "intercity"){
+        panelIntercity.style.display = "";
+        panelExpress.style.display = "none";
+      } else {
+        panelIntercity.style.display = "none";
+        panelExpress.style.display = "";
+      }
+    });
+  });
+</script>
+
+</body>
+</html>
